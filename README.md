@@ -19,7 +19,7 @@ Create a Mudlet profile with server `dreamland.rocks`, port `9000`, and connect.
 - `dl show` brings it back.
 - `dl width 30` sets the panel width, 15 to 60 percent of the window.
 
-Mudlet's generic mapper is removed on a fresh profile, because DreamLand has no map for it and it keeps asking for a prompt pattern. If you already drew a map with it, it stays.
+Mudlet's generic mapper is removed on a fresh profile: the package draws the map itself from GMCP, starting from a downloaded starter map, and the two would fight over the same rooms. If you already drew a map with it, it stays.
 
 ## Українська
 
@@ -36,7 +36,7 @@ Mudlet's generic mapper is removed on a fresh profile, because DreamLand has no 
 - `dl show` повертає її.
 - `dl width 30` задає ширину панелі, від 15 до 60 відсотків вікна.
 
-Generic mapper від Mudlet на новому профілі видаляється: карти для нього в DreamLand нема, а він увесь час просить шаблон prompt'а. Якщо ти вже намалював ним карту, він лишається.
+Generic mapper від Mudlet на новому профілі видаляється: пакет сам малює карту з GMCP, починаючи зі стартової, і вони б билися за ті самі кімнати. Якщо ти вже намалював ним карту, він лишається.
 
 ## Русский
 
@@ -53,7 +53,7 @@ Generic mapper від Mudlet на новому профілі видаляєть
 - `dl show` возвращает её.
 - `dl width 30` задаёт ширину панели, от 15 до 60 процентов окна.
 
-Generic mapper от Mudlet на новом профиле удаляется: карты для него в DreamLand нет, а он всё время просит шаблон prompt'а. Если ты уже нарисовал им карту, он остаётся.
+Generic mapper от Mudlet на новом профиле удаляется: пакет сам рисует карту из GMCP, начиная со стартовой, и они бы дрались за одни и те же комнаты. Если ты уже нарисовал им карту, он остаётся.
 
 ## For developers
 
@@ -61,4 +61,4 @@ The package is Lua in `src/`, assembled into `Dreamland.xml` by `python3 build.p
 
 Everything comes from GMCP, never from matching game text: `Dreamland.Prompt` (the web client's prompt object, sent as changes only), `Comm.Channel.Text` for chat, plus `Char.Vitals`. The server side lives in `plug-ins/gmcp` of [dreamland_code](https://github.com/dreamland-mud/dreamland_code).
 
-To release, zip `Dreamland.xml` and `config.lua` into `downloads/Dreamland.zip` on the `gh-pages` branch and bump `downloads/version`. The game server reads that version and offers the new zip to every Mudlet player through GMCP `Client.GUI`.
+A merge to `master` that changes the package releases it: the `Deploy package` workflow zips `Dreamland.xml` and `config.lua` into `downloads/Dreamland.zip` on the `gh-pages` branch and bumps `downloads/version`. The game server reads that version and offers the new zip to every Mudlet player through GMCP `Client.GUI`.

@@ -1,0 +1,62 @@
+# Packs Dreamland.xml + config.lua into gh-pages/downloads/Dreamland.zip and bumps
+# downloads/version. The game server reads that version and offers the new zip to
+# Mudlet clients via GMCP Client.GUI.
+name: Deploy package
+
+on:
+  push:
+    branches: [master]
+    paths: [Dreamland.xml, config.lua, 'src/**', build.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dreamland.xml matches src/
+        run: python3 build.py --check
+
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Skip if package content is unchanged
+        id: diff
+        run: |
+          mkdir old
+          unzip -q gh-pages/downloads/Dreamland.zip -d old
+          if cmp -s Dreamland.xml old/Dreamland.xml && cmp -s config.lua old/config.lua; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Package unchanged, nothing to deploy."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build zip and bump version
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          rm gh-pages/downloads/Dreamland.zip
+          zip -X gh-pages/downloads/Dreamland.zip Dreamland.xml config.lua
+          ver=$(cat gh-pages/downloads/version)
+          echo $((ver + 1)) > gh-pages/downloads/version
+          echo "New version: $(cat gh-pages/downloads/version)"
+
+      - name: Push to gh-pages
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads
+          git commit -m "Deploy package from ${GITHUB_SHA::7}"
+          git push
